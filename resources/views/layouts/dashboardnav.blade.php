@@ -521,6 +521,7 @@
             //     notaWindow.close();
             // }
             function cetakNota(shoppingItems, paymentData) {
+                var namaKasir = document.getElementById('namaKasir') ? document.getElementById('namaKasir').value : '-';
                 var notaWindow = window.open('', 'PRINT', 'height=600,width=100');
 
                 notaWindow.document.write('<html><head><title>Nota Belanja</title>');
@@ -545,8 +546,8 @@
                 notaWindow.document.write('Dsn. Brangkal Ds. KedungPanji Kec. Lembeyan, Kabupaten Magetan Jawa Timur 63372<br>');
                 notaWindow.document.write('Telp. 0812-3456-7890</p>');
                 
-                // Tanggal
-                notaWindow.document.write('<p class="txt-center bold">' + new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '</p>');
+                // Tanggal dan jam
+                notaWindow.document.write('<p class="txt-center bold">' + new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</p>');
                 
                 // Garis pemisah
                 notaWindow.document.write('<hr>');
@@ -568,7 +569,8 @@
                 // Garis pemisah
                 notaWindow.document.write('<hr>');
                 
-                // Pesan penutup
+                // Kasir dan pesan penutup
+                notaWindow.document.write('<p class="txt-left">Kasir: <strong>' + namaKasir + '</strong></p>');
                 notaWindow.document.write('<p class="txt-center bold">Terima Kasih</p>');
                 
                 notaWindow.document.write('</div>');

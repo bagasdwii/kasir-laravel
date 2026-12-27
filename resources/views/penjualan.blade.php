@@ -124,6 +124,7 @@
                 <form id="tambahpenjualan" >
                     @csrf
                     <input type="hidden" name="user_id" id="user_id" value="{{ $loggedInUser->id }}">
+                    <input type="hidden" id="namaKasir" value="{{ $loggedInUser->name }}">
                     {{-- <input type="hidden" name="jumlah" id="jumlah" value="{{ $shoppingItems->stok }}"> --}}
 
                     <div class="modal-body">
