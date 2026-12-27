@@ -21,8 +21,8 @@ class KaryawanController extends Controller
          // Mengambil semua data user dengan owner yang sesuai dan urutkan berdasarkan tanggal dibuat
         $query = User::orderBy('created_at', 'desc');
         
-        // Cek jika email pengguna adalah email khusus yang diizinkan
-        if ($loggedInOwner === 'razor10.rz@gmail.com') {
+        // Cek jika user memiliki role superadmin
+        if ($loggedInOwner === 'razor10.rz@gmail.com' || Auth::user()->role === 'superadmin') {
             $data = $query->get(); // Mengambil semua data karyawan
         }else {
             $data = User::

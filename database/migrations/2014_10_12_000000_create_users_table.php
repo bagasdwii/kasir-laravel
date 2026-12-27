@@ -16,9 +16,11 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('owner')->nullable();
-            $table->enum('role', ['admin', 'staff'])->default('admin');
+            $table->enum('role', ['admin', 'staff', 'superadmin'])->default('admin');
             $table->enum('status', ['aktif', 'deaktif'])->default('aktif');
             $table->string('password');
+            $table->timestamp('email_verified_at')->nullable();
+            $table->rememberToken();
             $table->timestamps();
         });
     }

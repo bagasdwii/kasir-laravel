@@ -22,7 +22,7 @@ class LoginController extends Controller
             $request->session()->regenerate();
     
             // Verifikasi peran setelah login
-            if (Auth::user()->role === 'admin') {
+            if (in_array(Auth::user()->role, ['admin', 'superadmin'])) {
                 return redirect()->intended('/dashboard');
             } else {
                 return redirect('/barang');

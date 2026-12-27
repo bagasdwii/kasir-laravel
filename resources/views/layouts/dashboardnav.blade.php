@@ -96,6 +96,8 @@
 
                 @if(auth()->check() && auth()->user()->role === 'admin')
                 @include('partials.dashboardadmin')
+                @elseif(auth()->check() && auth()->user()->role === 'superadmin')
+                @include('partials.dashboardadmin')
                 @elseif(auth()->check() && auth()->user()->role === 'staff')
                 @include('partials.dashboardstaff')
                 @endif

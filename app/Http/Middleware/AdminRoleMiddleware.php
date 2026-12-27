@@ -12,7 +12,7 @@ class AdminRoleMiddleware
     public function handle(Request $request, Closure $next)
     {
         // Pastikan pengguna memiliki peran 'admin'
-        if ($request->user() && $request->user()->role !== 'admin') {
+        if ($request->user() && !in_array($request->user()->role, ['admin', 'superadmin'])) {
             abort(403, 'Unauthorized action.');
         }
 
