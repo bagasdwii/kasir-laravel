@@ -13,21 +13,7 @@
             </div>
         </div>
     </section>
-    @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show container" role="alert" >
-        {{ session('success') }}
-        <button type="button" class="close" data-dismiss="alert"  aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    @elseif(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show container" role="alert" >
-            {{ session('error') }}
-            <button type="button" class="close" data-dismiss="alert"  aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    @endif
+    {{-- notifikasi ditangani oleh partials/notif-modal.blade.php --}}
 
     {{-- @if(auth()->check() && auth()->user()->role === 'admin')
         @include('partials.barangadmin')
@@ -243,6 +229,11 @@
                         <div class="form-group">
                             <label for="excelFile">Pilih file Excel</label>
                             <input type="file" name="excelFile" id="excelFile" class="form-control" required accept=".xls,.xlsx">
+                        </div>
+                        <div class="form-group">
+                            <a href="{{ route('downloadTemplateBarang') }}" class="btn btn-secondary btn-sm">
+                                Download Template Excel
+                            </a>
                         </div>
                         <button type="submit" class="btn btn-primary">Upload</button>
                     </form>

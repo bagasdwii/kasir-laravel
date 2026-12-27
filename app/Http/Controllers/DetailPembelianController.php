@@ -11,11 +11,17 @@ use App\Models\DetailPembelian;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Exports\TemplateDetailPembelianExport;
 use App\Imports\DetailPembelianImport;
 use Illuminate\Support\Facades\Validator;
 
 class DetailPembelianController extends Controller
 {
+        public function downloadTemplatePembelian()
+        {
+            return Excel::download(new TemplateDetailPembelianExport(), 'template_detail_pembelian.xlsx');
+        }
+
         public function uploadExcelPembelian(Request $request)
         {
             $request->validate([
@@ -37,10 +43,10 @@ class DetailPembelianController extends Controller
             } catch (\Exception $e) {
                 // Log jika terjadi error selama proses impor
                 Log::error('Gagal mengimpor pembelian: ' . $e->getMessage());
-                return redirect()->route('pembelian')->with('error', 'Gagal meng-upload data pembelian.');
+                return redirect()->route('pembelian')->with('error', 'Gagal upload Excel. Pastikan format file sudah sesuai template.');
             }
 
-            return redirect()->route('pembelian')->with('success', 'Data pembelian berhasil di-upload.');
+            return redirect()->route('pembelian')->with('success', 'Detail pembelian berhasil di-upload dari Excel.');
         }
 
         public function detailpembelian($id)
@@ -54,7 +60,7 @@ class DetailPembelianController extends Controller
                             ->first();
 
             if (!$data1) {
-                return redirect()->back()->with('error', 'Pembelian tidak ditemukan.');
+                return redirect()->back()->with('error', 'Data pembelian tidak ditemukan.');
             }
 
             // Mencari detail pembelian terkait dengan pembelian yang ditemukan
@@ -84,7 +90,7 @@ class DetailPembelianController extends Controller
         
             if ($existingDetail) {
                 // Jika data dengan barang_id yang sama sudah ada, kembalikan pesan error
-                return redirect()->route('pembelian')->with('error', 'Barang sudah ada pada detail pembelian.');
+                return redirect()->back()->with('error', 'Barang ini sudah ada di daftar pembelian. Tidak bisa ditambahkan dua kali.');
             }
             $pembelian = Pembelian::find($pembelian_id);
             $tanggalPembelian = $pembelian->tanggal;
@@ -101,14 +107,14 @@ class DetailPembelianController extends Controller
                 // tambahkan kolom-kolom lainnya di sini
             ]);
         
-            return redirect()->route('pembelian')->with('success', 'Data berhasil ditambahkan.');
+            return redirect()->back()->with('success', 'Detail pembelian berhasil ditambahkan.');
         
         
         }
         public function deletedetailpembelian($id){
             $data = DetailPembelian::find($id);
             $data->delete();
-            return redirect()->route('pembelian');
+            return redirect()->back()->with('success', 'Detail pembelian berhasil dihapus.');
     
         }
 }

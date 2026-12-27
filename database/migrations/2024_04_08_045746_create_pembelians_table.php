@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('supplier_id');
             $table->string('noFaktur');
             $table->date('tanggal');
-            $table->integer('totalHarga');
+            $table->integer('totalHarga')->default(0);
             $table->timestamps();
             $table->unique(array('user_id','supplier_id','noFaktur'));
         });

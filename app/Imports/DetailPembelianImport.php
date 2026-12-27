@@ -25,8 +25,9 @@ class DetailPembelianImport implements ToModel, WithHeadingRow
         // Log untuk memastikan pemrosesan dimulai dari baris yang benar
         Log::info('Memproses detail pembelian: ' . json_encode($row) . ' oleh user ' . $this->user_id);
 
-        // Cari barang berdasarkan nama_barang
-        $barang = Barang::where('namaBarang', $row['nama_barang'])->first();
+        // Cari barang berdasarkan nama_barang (case-insensitive, trim spasi)
+        $namaBarang = trim($row['nama_barang']);
+        $barang = Barang::whereRaw('LOWER(namaBarang) = ?', [strtolower($namaBarang)])->first();
 
         // Jika barang ditemukan
         if ($barang) {

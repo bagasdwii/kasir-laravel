@@ -223,6 +223,11 @@
                             <input type="hidden" name="pembelian_id" value="{{  $data1->id }}">
                             <input type="file" name="excelFile" id="excelFile" class="form-control" required accept=".xls,.xlsx">
                         </div>
+                        <div class="form-group">
+                            <a href="{{ route('downloadTemplatePembelian') }}" class="btn btn-secondary btn-sm">
+                                Download Template Excel
+                            </a>
+                        </div>
                         <button type="submit" class="btn btn-primary">Upload</button>
                     </form>
                 </div>

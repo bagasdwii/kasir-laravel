@@ -2,17 +2,24 @@
 
 namespace App\Imports;
 
-
 use App\Models\Barang;
 use App\Models\Categori;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-class BarangImport implements ToModel,WithHeadingRow
+use Maatwebsite\Excel\Concerns\SkipsOnError;
+use Maatwebsite\Excel\Concerns\SkipsErrors;
+
+class BarangImport implements ToModel, WithHeadingRow, SkipsOnError
 {
-   
+    use SkipsErrors;
+
     protected $user_id;
-    
+
+    public int $berhasil  = 0;
+    public int $dilewati  = 0;
+    public array $pesanLewat = [];
+
     public function __construct($user_id)
     {
         $this->user_id = $user_id;
@@ -20,35 +27,54 @@ class BarangImport implements ToModel,WithHeadingRow
 
     public function model(array $row)
     {
-        // Log untuk memastikan pemrosesan dimulai dari baris yang benar
-        Log::info('Memproses baris: ' . json_encode($row) . ' oleh user ' . $this->user_id);
-
-        $categori = Categori::firstOrCreate(['namaCategori' => $row['kategori']], ['user_id' => $this->user_id]);
-
-        if ($categori->wasRecentlyCreated) {
-            Log::info('Kategori baru dibuat: ' . $row['namacategori']);
+        // Abaikan baris kosong
+        if (empty($row['nama_barang']) || empty($row['kode_barang']) || empty($row['kategori'])) {
+            return null;
         }
-         // Cek apakah barang dengan kode yang sama sudah ada
-        $existingBarang = Barang::where('kodeBarang', $row['kode_barang'])->first();
-        if ($existingBarang) {
-            // Log jika barang sudah ada dan abaikan baris ini
-            Log::info('Barang dengan kode ' . $row['kode_barang'] . ' sudah ada, baris diabaikan.');
-            return null; // Abaikan baris ini
+
+        // Normalisasi
+        $namaKategori = ucwords(strtolower(trim($row['kategori'])));
+        $namaBarang   = trim($row['nama_barang']);
+        $kodeBarang   = strtoupper(trim($row['kode_barang']));
+        $hargaBeli    = (int) $row['harga_beli'];
+        $hargaJual    = (int) $row['harga_jual'];
+
+        // Cari atau buat kategori (case-insensitive)
+        $categori = Categori::whereRaw('LOWER(namaCategori) = ?', [strtolower($namaKategori)])->first();
+        if (!$categori) {
+            $categori = Categori::create([
+                'namaCategori' => $namaKategori,
+                'user_id'      => $this->user_id,
+            ]);
         }
-        $barang = new Barang([
-            'user_id' => $this->user_id,
-            'namaBarang' => $row['nama_barang'],
+
+        // Cek duplikat kode barang
+        $existingByKode = Barang::whereRaw('LOWER(kodeBarang) = ?', [strtolower($kodeBarang)])->first();
+        if ($existingByKode) {
+            $this->dilewati++;
+            $this->pesanLewat[] = "\"$namaBarang\" (kode $kodeBarang) — kode sudah dipakai barang lain.";
+            return null;
+        }
+
+        // Cek duplikat nama di kategori yang sama
+        $existingByNama = Barang::whereRaw('LOWER(namaBarang) = ?', [strtolower($namaBarang)])
+            ->where('categori_id', $categori->id)->first();
+        if ($existingByNama) {
+            $this->dilewati++;
+            $this->pesanLewat[] = "\"$namaBarang\" — nama sudah ada di kategori $namaKategori.";
+            return null;
+        }
+
+        $this->berhasil++;
+
+        return new Barang([
+            'user_id'     => $this->user_id,
+            'namaBarang'  => $namaBarang,
             'categori_id' => $categori->id,
-            'kodeBarang' => $row['kode_barang'],
-            'hargaBeli' => $row['harga_beli'],
-            'hargaJual' => $row['harga_jual'],
-            'stok' => 0, // Stok tidak dimasukkan dari excel
+            'kodeBarang'  => $kodeBarang,
+            'hargaBeli'   => $hargaBeli,
+            'hargaJual'   => $hargaJual,
+            'stok'        => 0,
         ]);
-
-        Log::info('Barang baru ditambahkan: ' . $barang->namaBarang . ' oleh user ' . $this->user_id);
-
-        return $barang;
     }
-   
 }
-

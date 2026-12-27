@@ -58,22 +58,24 @@ class ReturController extends Controller
     
     public function tambahretur(Request $request){
         $user_id = $request->user()->id;
-    
-        // Validasi untuk memastikan tidak ada duplikasi data
-    
-    
-        // Jika tidak ada data yang sama, buat entri barang
-        Retur::create([
-            'user_id' => $user_id,
-            'pembelian_id' => $request->pembelian_id,
-            'barang_id' => $request->barang_id,
-            'jumlah' => $request->jumlah,
-            'kembali' => $request->kembali,
-            'keterangan' => $request->keterangan,
-            // tambahkan kolom-kolom lainnya di sini
+
+        $request->validate([
+            'pembelian_id' => 'required|exists:pembelians,id',
+            'barang_id'    => 'required|exists:barangs,id',
+            'jumlah'       => 'required|integer|min:1',
+            'keterangan'   => 'required|string|max:255',
         ]);
-    
-        return redirect()->route('retur')->with('success', 'Data berhasil ditambahkan.');
+
+        Retur::create([
+            'user_id'      => $user_id,
+            'pembelian_id' => $request->pembelian_id,
+            'barang_id'    => $request->barang_id,
+            'jumlah'       => $request->jumlah,
+            'kembali'      => $request->kembali ?? 0,
+            'keterangan'   => $request->keterangan,
+        ]);
+
+        return redirect()->route('retur')->with('success', 'Retur berhasil ditambahkan.');
     }
     
     
@@ -92,13 +94,13 @@ class ReturController extends Controller
         
         $data = Retur::find($id);
         $data->update($request->all());
-        return redirect()->route('retur');
+        return redirect()->route('retur')->with('success', 'Data retur berhasil diperbarui.');
 
     }
     public function deleteretur($id){
         $data = Retur::find($id);
         $data->delete();
-        return redirect()->route('retur');
+        return redirect()->route('retur')->with('success', 'Retur berhasil dihapus.');
 
     }
 }

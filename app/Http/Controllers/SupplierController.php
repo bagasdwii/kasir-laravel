@@ -80,7 +80,7 @@ class SupplierController extends Controller
         ]);
     
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Data dengan nama TOKO sudah ada.');
+            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Supplier gagal ditambahkan. Nama toko atau nomor kontak sudah terdaftar.');
         }
     
         // Jika tidak ada data yang sama, buat entri barang
@@ -92,7 +92,7 @@ class SupplierController extends Controller
             // tambahkan kolom-kolom lainnya di sini
         ]);
     
-        return redirect()->route('supplier')->with('success', 'Data berhasil ditambahkan.');
+        return redirect()->route('supplier')->with('success', 'Supplier berhasil ditambahkan.');
     }
     
     
@@ -109,13 +109,13 @@ class SupplierController extends Controller
         
         $data = Supplier::find($id);
         $data->update($request->all());
-        return redirect()->route('supplier');
+        return redirect()->route('supplier')->with('success', 'Data supplier berhasil diperbarui.');
 
     }
     public function deletesupplier($id){
         $data = Supplier::find($id);
         $data->delete();
-        return redirect()->route('supplier');
+        return redirect()->route('supplier')->with('success', 'Supplier berhasil dihapus.');
 
     }
     

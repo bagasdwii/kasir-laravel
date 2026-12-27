@@ -112,7 +112,9 @@
 
         @yield('container')
 
-
+        {{-- ===== NOTIFIKASI MODAL GLOBAL ===== --}}
+        @include('partials.notif-modal')
+        {{-- ===== END NOTIFIKASI ===== --}}
 
         <aside class="control-sidebar control-sidebar-dark">
 
@@ -181,6 +183,15 @@
     <script src="/AdminLTE-3.2.0/plugins/flot/plugins/jquery.flot.resize.js"></script>
     
     <script src="/AdminLTE-3.2.0/plugins/flot/plugins/jquery.flot.pie.js"></script>
+
+    {{-- Trigger modal notifikasi — harus setelah jQuery & Bootstrap JS di-load --}}
+    @if(session('success') || session('error') || session('info'))
+    <script>
+        $(function () {
+            $('#notifModal').modal('show');
+        });
+    </script>
+    @endif
 
     <script>
         $(function () {

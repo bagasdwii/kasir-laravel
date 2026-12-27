@@ -57,20 +57,18 @@ class PembelianController extends Controller
         ]);
     
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Data dengan no faktur yang sama sudah ada.');
+            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Pembelian gagal ditambahkan. Nomor faktur sudah pernah digunakan.');
         }
     
-        // Jika tidak ada data yang sama, buat entri barang
         Pembelian::create([
-            'user_id' => $user_id,
+            'user_id'     => $user_id,
             'supplier_id' => $supplier_id,
-            'noFaktur' => $request->noFaktur,
-            'tanggal' => $request->tanggal,
-            'totalHarga' => $request->totalHarga
-            // tambahkan kolom-kolom lainnya di sini
+            'noFaktur'    => $request->noFaktur,
+            'tanggal'     => $request->tanggal,
+            'totalHarga'  => $request->input('totalHarga', 0) ?? 0,
         ]);
     
-        return redirect()->route('pembelian')->with('success', 'Data berhasil ditambahkan.');
+        return redirect()->route('pembelian')->with('success', 'Pembelian berhasil ditambahkan.');
     }
     
     
@@ -87,7 +85,7 @@ class PembelianController extends Controller
         
         $data = Pembelian::find($id);
         $data->update($request->all());
-        return redirect()->route('pembelian');
+        return redirect()->route('pembelian')->with('success', 'Data pembelian berhasil diperbarui.');
 
     }
     public function deletePembelian($id)

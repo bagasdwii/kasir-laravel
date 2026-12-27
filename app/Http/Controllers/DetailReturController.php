@@ -56,12 +56,14 @@ class DetailReturController extends Controller
             // tambahkan kolom-kolom lainnya di sini
         ]);
     
-        return redirect()->route('retur')->with('success', 'Data berhasil ditambahkan.');
+        return redirect()->route('retur')->with('success', 'Detail retur berhasil ditambahkan.');
     }
     public function deletedetailretur($id){
         $data = DetailRetur::find($id);
+        if (!$data) {
+            return redirect()->route('retur')->with('error', 'Detail retur tidak ditemukan.');
+        }
         $data->delete();
-        return redirect()->route('retur');
-
+        return redirect()->back()->with('success', 'Detail retur berhasil dihapus.');
     }
 }

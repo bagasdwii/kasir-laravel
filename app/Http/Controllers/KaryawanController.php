@@ -22,9 +22,9 @@ class KaryawanController extends Controller
         $query = User::orderBy('created_at', 'desc');
         
         // Cek jika user memiliki role superadmin
-        if ($loggedInOwner === 'razor10.rz@gmail.com' || Auth::user()->role === 'superadmin') {
-            $data = $query->get(); // Mengambil semua data karyawan
-        }else {
+        if (Auth::user()->role === 'superadmin') {
+            $data = $query->get();
+        } else {
             $data = User::
             where('role', 'staff')
             ->orderBy('created_at', 'desc')
@@ -49,15 +49,13 @@ class KaryawanController extends Controller
             // tambahkan aturan validasi lainnya di sini
         ]);
         if ($validator->fails()) {
-    
-            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Data dengan nama dan kode barang yang sama sudah ada.');
-
+            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Email sudah terdaftar. Gunakan email lain.');
         }
         // Buat entri data jika validasi berhasil
         User::create($request->all());
     
         // Redirect ke halaman karyawan dengan pesan berhasil
-        return redirect()->route('karyawan')->with('success', 'Data berhasil ditambahkan.');
+        return redirect()->route('karyawan')->with('success', 'Karyawan berhasil ditambahkan.');
     }
     
     public function tampilkaryawan($id){
@@ -71,13 +69,13 @@ class KaryawanController extends Controller
     public function updatekaryawan(Request $request, $id){
         $data = User::find($id);
         $data->update($request->all());
-        return redirect()->route('karyawan');
+        return redirect()->route('karyawan')->with('success', 'Data karyawan berhasil diperbarui.');
 
     }
     public function delete($id){
         $data = User::find($id);
         $data->delete();
-        return redirect()->route('karyawan');
+        return redirect()->route('karyawan')->with('success', 'Karyawan berhasil dihapus.');
 
     }
 }
